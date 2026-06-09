@@ -726,6 +726,318 @@ html, body {
   html, body { font-size: 12px; }
   .station { transform: scale(0.92); transform-origin: center bottom; }
 }
+
+/* ============ VISUAL POLISH ============ */
+
+/* Office viewport bezel + vignette + scanlines */
+#office { box-shadow: 0 0 0 1px rgba(88,166,255,0.12), inset 0 -6px 12px rgba(0,0,0,0.55); }
+#office::before {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px #0f1719,
+    inset 0 0 0 4px rgba(88,166,255,0.08),
+    inset 0 0 26px rgba(0,0,0,0.6);
+  z-index: 9;
+}
+#office::after {
+  content: "";
+  position: absolute; inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 65% at center 60%, transparent 55%, rgba(0,0,0,0.55) 100%),
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.022) 0 1px, transparent 1px 3px);
+  z-index: 8;
+}
+#office-floor::before {
+  content: "";
+  position: absolute; left: 0; right: 0; top: 0;
+  height: 14px;
+  background: linear-gradient(180deg, rgba(0,0,0,0.55), transparent);
+  pointer-events: none;
+}
+
+/* Ceiling lamp + soft cone */
+.ceiling-lamp {
+  position: absolute;
+  top: 0; left: 50%;
+  transform: translateX(-50%);
+  width: 60px; height: 7px;
+  background: linear-gradient(180deg, #5a635f, #2a322d);
+  border: 2px solid #0f1719;
+  border-top: none;
+  z-index: 1;
+}
+.ceiling-lamp::after {
+  content: "";
+  position: absolute;
+  top: 100%; left: 50%;
+  transform: translateX(-50%);
+  width: 170px; height: 95px;
+  background: radial-gradient(ellipse at top, rgba(255,245,200,0.15), transparent 70%);
+  pointer-events: none;
+  animation: lampFlicker 5.5s ease-in-out infinite;
+}
+@keyframes lampFlicker {
+  0%, 46%, 100% { opacity: 1; }
+  47%, 49%      { opacity: 0.72; }
+  48%           { opacity: 1; }
+  70%, 72%      { opacity: 0.85; }
+  71%           { opacity: 1; }
+}
+
+/* Server rack with blinking LEDs */
+.server-rack {
+  position: absolute;
+  top: 7%;
+  right: 13%;
+  width: 30px; height: 44px;
+  background: #1a2528;
+  border: 2px solid #0f1719;
+  display: flex; flex-direction: column;
+  justify-content: center; align-items: center;
+  gap: 3px;
+  padding: 4px;
+  z-index: 1;
+  box-shadow: 0 3px 5px rgba(0,0,0,0.45);
+}
+.server-rack::before {
+  content: "";
+  position: absolute;
+  top: -2px; left: 50%;
+  transform: translateX(-50%);
+  width: 60%; height: 2px;
+  background: #0f1719;
+}
+.rack-led {
+  width: 10px; height: 4px;
+  background: var(--stable);
+  box-shadow: 0 0 4px var(--stable);
+  animation: rackBlink 1.6s ease-in-out infinite;
+}
+.rack-led:nth-child(2) { background: var(--accent);   box-shadow: 0 0 4px var(--accent);   animation-delay: 0.3s; }
+.rack-led:nth-child(3) { background: var(--warning);  box-shadow: 0 0 4px var(--warning);  animation-delay: 0.6s; animation-duration: 2.1s; }
+.rack-led:nth-child(4) { background: var(--critical); box-shadow: 0 0 4px var(--critical); animation-delay: 0.9s; animation-duration: 1.1s; }
+@keyframes rackBlink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.28; }
+}
+
+/* Wall clock */
+.wall-clock {
+  position: absolute;
+  top: 8%;
+  left: 11%;
+  width: 24px; height: 24px;
+  background: #e0dccc;
+  border: 2px solid #0f1719;
+  border-radius: 50%;
+  z-index: 1;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.35), inset 0 0 4px rgba(0,0,0,0.25);
+}
+.wall-clock::before, .wall-clock::after {
+  content: "";
+  position: absolute;
+  background: #0f1719;
+  left: 50%; top: 50%;
+  transform-origin: 50% 100%;
+}
+.wall-clock::before {
+  width: 2px; height: 6px;
+  margin-left: -1px; margin-top: -6px;
+  animation: clockSpin 60s linear infinite;
+}
+.wall-clock::after {
+  width: 2px; height: 9px;
+  margin-left: -1px; margin-top: -9px;
+  animation: clockSpin 8s linear infinite;
+}
+@keyframes clockSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Wall tactical map screen */
+.wall-map {
+  position: absolute;
+  top: 8%;
+  left: 32%;
+  width: 110px; height: 36px;
+  background: #0a1a1f;
+  border: 2px solid #0f1719;
+  background-image:
+    linear-gradient(rgba(88,166,255,0.2) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(88,166,255,0.2) 1px, transparent 1px);
+  background-size: 12px 9px;
+  box-shadow: inset 0 0 10px rgba(88,166,255,0.3), 0 2px 4px rgba(0,0,0,0.4);
+  animation: mapPulse 4.2s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes mapPulse {
+  0%, 100% { box-shadow: inset 0 0 8px rgba(88,166,255,0.22), 0 2px 4px rgba(0,0,0,0.4); }
+  50%      { box-shadow: inset 0 0 16px rgba(88,166,255,0.5), 0 2px 4px rgba(0,0,0,0.4); }
+}
+.wall-map::after {
+  content: "";
+  position: absolute;
+  width: 5px; height: 5px;
+  background: var(--critical);
+  border: 1px solid #0f1719;
+  top: 55%; left: 38%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 6px var(--critical);
+  animation: alertBlip 1.5s ease-in-out infinite;
+}
+@keyframes alertBlip {
+  0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  50%      { opacity: 0.4; transform: translate(-50%, -50%) scale(1.5); }
+}
+
+/* Desk props: keyboard, mouse, papers, coffee */
+.station .keyboard {
+  position: absolute;
+  bottom: 18px; left: 50%;
+  transform: translateX(-50%);
+  width: 32px; height: 5px;
+  background: #1a1a1a;
+  border: 2px solid #0f1719;
+  z-index: 3;
+}
+.station .keyboard::after {
+  content: "";
+  position: absolute;
+  top: 1px; left: 2px; right: 2px; bottom: 1px;
+  background: repeating-linear-gradient(90deg, #3a3a3a 0 2px, #1a1a1a 2px 3px);
+}
+.station .mouse {
+  position: absolute;
+  bottom: 19px; right: 14px;
+  width: 5px; height: 5px;
+  background: #1a1a1a;
+  border: 2px solid #0f1719;
+  border-radius: 50% 50% 30% 30%;
+  z-index: 3;
+}
+.station .papers {
+  position: absolute;
+  bottom: 19px; left: 8px;
+  width: 12px; height: 8px;
+  background: #ece8d2;
+  border: 2px solid #0f1719;
+  z-index: 3;
+  transform: rotate(-7deg);
+  box-shadow: 1px 1px 0 #c8c4b0;
+}
+.station .papers::after {
+  content: "";
+  position: absolute;
+  top: 1px; left: 1px; right: 1px;
+  height: 1px;
+  background: #6a6a5a;
+  box-shadow: 0 2px 0 #6a6a5a;
+}
+.station .coffee {
+  position: absolute;
+  bottom: 20px; right: 4px;
+  width: 7px; height: 9px;
+  background: #5a3a1f;
+  border: 2px solid #0f1719;
+  border-radius: 1px 1px 0 0;
+  z-index: 4;
+}
+.station .coffee::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: #2a1a08;
+}
+.station .coffee::after {
+  content: "";
+  position: absolute;
+  bottom: 100%; left: 50%;
+  width: 2px; height: 5px;
+  background: rgba(220,220,220,0.4);
+  transform: translateX(-50%);
+  animation: steam 2.7s ease-in-out infinite;
+}
+@keyframes steam {
+  0%   { opacity: 0; transform: translateX(-50%) translateY(2px); }
+  35%  { opacity: 0.7; }
+  100% { opacity: 0; transform: translateX(-50%) translateY(-6px); }
+}
+
+/* Stronger desk shadow */
+.station > .desk { box-shadow: 0 5px 8px rgba(0,0,0,0.55); }
+
+/* Character polish: hair + collar + shoes */
+.char .head::before {
+  content: "";
+  position: absolute;
+  top: -5px; left: -2px; right: -2px;
+  height: 5px;
+  background: #2a1a10;
+  border: 2px solid #0f1719;
+  border-bottom: none;
+  box-sizing: border-box;
+  z-index: 0;
+}
+.char .torso::before {
+  content: "";
+  position: absolute;
+  top: -2px; left: 50%;
+  transform: translateX(-50%);
+  width: 7px; height: 3px;
+  background: #f0f0e8;
+  border: 1px solid #0f1719;
+  z-index: 2;
+}
+.char .leg {
+  border-bottom: 4px solid #1a1410;
+}
+
+/* PM stays in front of teammates */
+#char-schedule { z-index: 7; }
+
+/* PM patrol stops are OFFSET to the LEFT of each teammate so PM never stands ON them */
+@keyframes pmPatrol {
+  0%,  13% { left: 12%; }
+  16%, 29% { left: 26%; }
+  32%, 45% { left: 40%; }
+  48%, 61% { left: 54%; }
+  64%, 77% { left: 68%; }
+  80%, 96% { left: 82%; }
+  100%     { left: 12%; }
+}
+
+/* Reaction polish: aura glow that fades */
+.char.positive::after,
+.char.negative::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border-radius: 6px;
+  pointer-events: none;
+  animation: reactGlow 2.7s ease-out forwards;
+  z-index: -1;
+}
+.char.positive::after { box-shadow: 0 0 18px 4px rgba(66,214,107,0.55); }
+.char.negative::after { box-shadow: 0 0 18px 4px rgba(255,92,92,0.55); }
+@keyframes reactGlow {
+  0%   { opacity: 0.9; }
+  60%  { opacity: 0.55; }
+  100% { opacity: 0; }
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -736,6 +1048,16 @@ html, body {
     <div id="baseboard"></div>
     <div id="office-floor"></div>
 
+    <div class="ceiling-lamp"></div>
+    <div class="wall-clock"></div>
+    <div class="wall-map"></div>
+    <div class="server-rack">
+      <div class="rack-led"></div>
+      <div class="rack-led"></div>
+      <div class="rack-led"></div>
+      <div class="rack-led"></div>
+    </div>
+
     <div class="wall-panel" style="left:6%; width:60px;"></div>
     <div class="wall-panel warn" style="left:48%; width:60px;"></div>
     <div class="wall-panel" style="right:6%; width:60px;"></div>
@@ -743,14 +1065,26 @@ html, body {
     <!-- Workstations: desk + monitor grouped -->
     <div class="station" style="left:8%;">
       <div class="monitor"><div class="monitor-base"></div></div>
+      <div class="papers"></div>
+      <div class="keyboard"></div>
+      <div class="mouse"></div>
+      <div class="coffee"></div>
       <div class="desk"></div>
     </div>
     <div class="station" style="left:38%;">
       <div class="monitor"><div class="monitor-base"></div></div>
+      <div class="papers"></div>
+      <div class="keyboard"></div>
+      <div class="mouse"></div>
+      <div class="coffee"></div>
       <div class="desk"></div>
     </div>
     <div class="station" style="left:68%;">
       <div class="monitor"><div class="monitor-base"></div></div>
+      <div class="papers"></div>
+      <div class="keyboard"></div>
+      <div class="mouse"></div>
+      <div class="coffee"></div>
       <div class="desk"></div>
     </div>
 
