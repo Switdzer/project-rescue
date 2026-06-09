@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Project Rescue: Deadline Protocol</title>
+<style>
+:root {
+  --bg: #1b2526;
+  --office-wall: #6f7f78;
+  --office-floor: #3a443f;
+  --panel: #152022;
+  --panel-border: #3b5557;
+  --panel-dark: #0f1719;
+  --text: #e8f0e8;
+  --muted: #9fb0aa;
+  --stable: #42d66b;
+  --warning: #f2c94c;
+  --critical: #ff5c5c;
+  --accent: #58a6ff;
+  --disabled: #64706d;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body {
+  width: 100%; height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Courier New", Consolas, monospace;
+  overflow: hidden;
+  font-size: 13px;
+}
+#game {
+  width: 100vw; height: 100vh;
+  display: flex; flex-direction: column;
+  position: relative;
+}
+
+/* ---------- OFFICE SCENE ---------- */
+#office {
+  height: 31%;
+  background: var(--office-wall);
+  position: relative;
+  overflow: hidden;
+  border-bottom: 3px solid var(--panel-dark);
+}
+#office-wall {
+  position: absolute; left: 0; right: 0; top: 0; height: 58%;
+  background: var(--office-wall);
+  background-image:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.04) 0 1px, transparent 1px 22px),
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.04) 0 1px, transparent 1px 28px);
+}
+#office-floor {
+  position: absolute; left: 0; right: 0; top: 58%; bottom: 0;
+  background: var(--office-floor);
+  background-image:
+    repeating-linear-gradient(90deg, rgba(0,0,0,0.35) 0 2px, transparent 2px 44px),
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0 2px, transparent 2px 22px);
+}
+/* baseboard divider */
+#baseboard {
+  position: absolute; left: 0; right: 0; top: 58%;
+  height: 4px;
+  background: #1a1f1d;
+  border-top: 1px solid #050808;
+  border-bottom: 1px solid #2a322d;
+  z-index: 1;
+}
+/* wall panels */
+.wall-panel {
+  position: absolute;
+  background: #5d6d66;
+  border: 2px solid #0f1719;
+  border-radius: 2px;
+  top: 8%;
+  height: 22%;
+}
+.wall-panel::after {
+  content: "";
+  position: absolute;
+  top: 3px; left: 3px;
+  width: 5px; height: 5px;
+  background: var(--accent);
+  box-shadow: 0 0 4px var(--accent);
+}
+.wall-panel.warn::after { background: var(--warning); box-shadow: 0 0 4px var(--warning); }
+
+/* Stations: desk + monitor grouped */
+.station {
+  position: absolute;
+  bottom: 32%;
+  width: 110px;
+  height: 50px;
+  z-index: 2;
+}
+.station .desk {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 18px;
+  background: #2c2218;
+  border: 2px solid #0f1719;
+  border-radius: 2px;
+  box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+}
+.station .desk::after {
+  content: "";
+  position: absolute;
+  bottom: -8px; left: 4px;
+  width: 6px; height: 8px;
+  background: #1a1410;
+  border: 2px solid #0f1719;
+  border-top: none;
+}
+.station .monitor {
+  position: absolute;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 38px;
+  height: 28px;
+  background: #0a1112;
+  border: 2px solid #0f1719;
+}
+.station .monitor::after {
+  content: "";
+  position: absolute; top: 2px; left: 2px; right: 2px; bottom: 6px;
+  background: linear-gradient(180deg, #1e3a3e, #0d1f22);
+  box-shadow: inset 0 0 6px rgba(88,166,255,0.5), 0 0 8px rgba(88,166,255,0.25);
+  animation: monitorGlow 3.2s ease-in-out infinite;
+}
+@keyframes monitorGlow {
+  0%, 100% { box-shadow: inset 0 0 6px rgba(88,166,255,0.45), 0 0 6px rgba(88,166,255,0.18); }
+  50%      { box-shadow: inset 0 0 8px rgba(88,166,255,0.65), 0 0 10px rgba(88,166,255,0.32); }
+}
+.station .monitor-base {
+  position: absolute;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 16px; height: 4px;
+  background: #181818;
+  border: 2px solid #0f1719;
+  border-top: none;
+}
+
+.plant {
+  position: absolute;
+  width: 14px; height: 16px;
+  background: #2e6b3a;
+  border: 2px solid #0f1719;
+  border-bottom: 7px solid #5a3a1f;
+  bottom: 14%;
+}
+
+/* Characters */
+.characters {
+  position: absolute;
+  left: 0; right: 0;
+  bottom: 5%;
+  height: 78px;
+  z-index: 3;
+}
+.char {
+  position: absolute;
+  bottom: 0;
+  width: 44px; height: 78px;
+  display: flex; flex-direction: column; align-items: center;
+  transform: translateX(-50%);
+  animation: bob 2.4s ease-in-out infinite;
+}
+.char::before {
+  /* shadow */
+  content: "";
+  position: absolute;
+  bottom: -4px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 36px; height: 4px;
+  background: rgba(0,0,0,0.45);
+  border-radius: 50%;
+  filter: blur(1px);
+}
+@keyframes bob {
+  0%, 100% { transform: translateX(-50%) translateY(0px); }
+  50%      { transform: translateX(-50%) translateY(-2px); }
+}
+.char .head {
+  width: 14px; height: 14px;
+  background: #e3c79b;
+  border: 2px solid #0f1719;
+  position: relative;
+}
+.char .torso {
+  width: 22px; height: 18px;
+  border: 2px solid #0f1719;
+  margin-top: -2px;
+  position: relative;
+}
+.char .legs {
+  width: 22px; height: 14px;
+  display: flex; justify-content: space-between;
+  margin-top: -2px;
+}
+.char .leg {
+  width: 8px; height: 14px;
+  background: #2a2a3a;
+  border: 2px solid #0f1719;
+}
+.char .label {
+  position: absolute;
+  bottom: -2px;
+  font-size: 9px;
+  color: var(--text);
+  background: rgba(15,23,25,0.9);
+  padding: 1px 3px;
+  border: 1px solid var(--panel-border);
+  letter-spacing: 1px;
+  z-index: 4;
+}
+.char .bubble {
+  position: absolute;
+  top: -18px;
+  width: 18px; height: 18px;
+  border: 2px solid #0f1719;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: bold;
+  opacity: 0;
+  transition: opacity 0.2s;
+  z-index: 5;
+}
+.char.positive .bubble.pos { background: var(--stable); color: #0f1719; opacity: 1; }
+.char.negative .bubble.neg { background: var(--critical); color: #fff; opacity: 1; }
+.char.positive { animation: bounce 0.45s ease-out 5, bob 2.4s ease-in-out infinite 2.3s; }
+.char.negative { animation: shake 0.32s ease-in-out 7, bob 2.4s ease-in-out infinite 2.3s; }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%      { transform: translateX(-50%) translateY(-7px); }
+}
+@keyframes shake {
+  0%, 100% { transform: translateX(-50%) translateX(0); }
+  25%      { transform: translateX(-50%) translateX(-3px); }
+  75%      { transform: translateX(-50%) translateX(3px); }
+}
+
+/* Ambient: typing arm */
+.typing-arm {
+  position: absolute;
+  width: 5px; height: 9px;
+  background: inherit;
+  border: 2px solid #0f1719;
+  bottom: 14px;
+  left: 50%;
+  transform-origin: top center;
+  animation: typing 0.7s ease-in-out infinite;
+}
+.typing-arm.left  { transform: translateX(-13px); animation-delay: 0s; }
+.typing-arm.right { transform: translateX(7px);  animation-delay: 0.35s; }
+@keyframes typing {
+  0%, 100% { transform: translateX(var(--tx, -13px)) translateY(0); }
+  50%      { transform: translateX(var(--tx, -13px)) translateY(3px); }
+}
+.typing-arm.left  { --tx: -13px; }
+.typing-arm.right { --tx:  7px; }
+
+/* Ambient: clipboard */
+.clipboard {
+  position: absolute;
+  width: 8px; height: 10px;
+  background: #cfc89a;
+  border: 2px solid #0f1719;
+  bottom: 18px;
+  right: -4px;
+  animation: clipFlip 3.5s ease-in-out infinite;
+}
+@keyframes clipFlip {
+  0%, 70%, 100% { transform: rotate(-8deg); }
+  80%, 90%      { transform: rotate(8deg); }
+}
+
+/* Ambient: phone + warning for RISK */
+.phone {
+  position: absolute;
+  width: 7px; height: 11px;
+  background: #1a1a1a;
+  border: 2px solid #0f1719;
+  bottom: 20px;
+  right: -5px;
+  animation: phoneWobble 2.2s ease-in-out infinite;
+}
+.phone::after {
+  content: "";
+  position: absolute;
+  top: 2px; left: 1px; right: 1px;
+  height: 4px;
+  background: #58a6ff;
+  box-shadow: 0 0 2px #58a6ff;
+}
+@keyframes phoneWobble {
+  0%, 100% { transform: rotate(-6deg); }
+  50%      { transform: rotate(6deg); }
+}
+.warn-blink {
+  position: absolute;
+  top: -14px; right: -10px;
+  width: 14px; height: 14px;
+  background: var(--warning);
+  border: 2px solid #0f1719;
+  color: #1a1410;
+  font-weight: bold;
+  font-size: 10px;
+  display: flex; align-items: center; justify-content: center;
+  animation: warnBlink 2.6s ease-in-out infinite;
+}
+@keyframes warnBlink {
+  0%, 60%, 100% { opacity: 0; }
+  65%, 85%      { opacity: 1; }
+}
+
+/* Ambient: COM message blink */
+.msg-blink {
+  position: absolute;
+  top: -14px; left: 50%;
+  transform: translateX(-50%);
+  width: 14px; height: 12px;
+  background: var(--accent);
+  border: 2px solid #0f1719;
+  font-size: 8px;
+  color: #0f1719;
+  display: flex; align-items: center; justify-content: center;
+  animation: msgBlink 4.2s ease-in-out infinite;
+}
+@keyframes msgBlink {
+  0%, 75%, 100% { opacity: 0; }
+  80%, 95%      { opacity: 1; }
+}
+
+/* PM Patrol Animation */
+#char-schedule {
+  animation: bob 2.4s ease-in-out infinite, pmPatrol 21s linear infinite;
+  z-index: 4;
+}
+@keyframes pmPatrol {
+  0%, 13%   { left: 18%; }
+  16%, 29%  { left: 32%; }
+  32%, 45%  { left: 46%; }
+  48%, 61%  { left: 60%; }
+  64%, 77%  { left: 74%; }
+  80%, 96%  { left: 88%; }
+  100%      { left: 18%; }
+}
+/* PM patrol bubble: shown while paused */
+.pm-bubble {
+  position: absolute;
+  top: -18px;
+  width: 20px; height: 14px;
+  background: var(--panel);
+  border: 2px solid #0f1719;
+  color: var(--text);
+  font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  animation: pmBubble 21s linear infinite;
+  z-index: 5;
+}
+@keyframes pmBubble {
+  0%, 13%, 16%, 29%, 32%, 45%, 48%, 61%, 64%, 77%, 80%, 96% { opacity: 1; }
+  14%, 15%, 30%, 31%, 46%, 47%, 62%, 63%, 78%, 79%, 97%, 100% { opacity: 0; }
+}
+
+/* ---------- BOTTOM BOARD ---------- */
+#board {
+  height: 69%;
+  background: var(--panel-dark);
+  display: flex; flex-direction: column;
+  border-top: 3px solid var(--panel-border);
+}
+#header {
+  display: flex; justify-content: space-between; align-items: center;
+  background: var(--panel);
+  border-bottom: 2px solid var(--panel-border);
+  padding: 6px 14px;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+#header .title { color: var(--accent); font-weight: bold; }
+#header .week { color: var(--text); }
+#header .status { padding: 2px 8px; border: 2px solid; font-weight: bold; }
+#header .status.stable { color: var(--stable); border-color: var(--stable); }
+#header .status.warning { color: var(--warning); border-color: var(--warning); }
+#header .status.critical { color: var(--critical); border-color: var(--critical); }
+
+#main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 25% 1fr 21%;
+  gap: 6px;
+  padding: 6px;
+  min-height: 0;
+}
+.panel {
+  background: var(--panel);
+  border: 2px solid var(--panel-border);
+  padding: 8px;
+  display: flex; flex-direction: column;
+  min-height: 0;
+}
+.panel h2 {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  color: var(--accent);
+  border-bottom: 1px solid var(--panel-border);
+  padding-bottom: 4px;
+  margin-bottom: 6px;
+}
+
+/* Meters */
+#meters-list { display: flex; flex-direction: column; gap: 8px; }
+.meter { display: flex; flex-direction: column; font-size: 11px; }
+.meter-row1 { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+.meter-label { flex: 1; font-size: 10px; letter-spacing: 0.5px; color: var(--muted); }
+.meter-value { font-weight: bold; font-size: 11px; min-width: 28px; text-align: right; }
+.meter-bar {
+  height: 11px;
+  background: var(--panel-dark);
+  border: 1px solid #0a1112;
+  position: relative;
+  overflow: hidden;
+}
+.meter-fill {
+  height: 100%;
+  transition: width 0.5s ease, background-color 0.5s ease;
+}
+.meter-fill.stable { background: var(--stable); }
+.meter-fill.warning { background: var(--warning); }
+.meter-fill.critical { background: var(--critical); }
+
+/* Lamps */
+.lamp {
+  width: 12px; height: 12px;
+  border: 2px solid #0f1719;
+  background: var(--disabled);
+  position: relative;
+  flex-shrink: 0;
+}
+.lamp::after {
+  content: "";
+  position: absolute;
+  top: 1px; left: 1px;
+  width: 3px; height: 3px;
+  background: rgba(255,255,255,0.5);
+}
+.lamp.stable { background: var(--stable); box-shadow: 0 0 4px var(--stable); }
+.lamp.warning { background: var(--warning); box-shadow: 0 0 4px var(--warning); }
+.lamp.critical { background: var(--critical); box-shadow: 0 0 6px var(--critical); animation: pulse 1.2s ease-in-out infinite; }
+.lamp.pending { background: var(--disabled); }
+.lamp.complete { background: var(--stable); box-shadow: 0 0 4px var(--stable); }
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.55; }
+}
+
+/* Center */
+#center { display: flex; flex-direction: column; min-height: 0; }
+#event-area {
+  flex: 0 0 32%;
+  border-bottom: 1px dashed var(--panel-border);
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  overflow-y: auto;
+}
+#event-week { font-size: 10px; color: var(--accent); letter-spacing: 1.5px; margin-bottom: 3px; }
+#event-title { font-size: 15px; font-weight: bold; margin-bottom: 3px; color: var(--text); }
+#event-type { font-size: 10px; color: var(--warning); letter-spacing: 0.5px; margin-bottom: 5px; }
+#event-desc { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+#choice-area {
+  flex: 1;
+  display: flex; flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+.choice-btn {
+  background: var(--panel-dark);
+  border: 2px solid var(--panel-border);
+  color: var(--text);
+  padding: 9px 12px;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 11px;
+  transition: all 0.15s;
+  display: flex; flex-direction: column;
+  gap: 5px;
+  flex: 1;
+}
+.choice-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: #1a2a2e;
+}
+.choice-btn:disabled { cursor: not-allowed; opacity: 0.55; }
+.choice-btn.selected {
+  border-color: var(--accent);
+  background: #1c3140;
+  opacity: 1;
+}
+.choice-label { font-weight: bold; font-size: 13px; color: var(--accent); }
+.choice-summary { font-size: 11px; color: var(--muted); line-height: 1.4; }
+
+#continue-btn {
+  display: none;
+  margin-top: 6px;
+  background: var(--accent);
+  color: var(--panel-dark);
+  border: 2px solid #0f1719;
+  padding: 7px 10px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 12px;
+  letter-spacing: 1px;
+  cursor: pointer;
+}
+#continue-btn:hover { background: #7bbcff; }
+
+/* Right path */
+#path-list { display: flex; flex-direction: column; gap: 8px; }
+.path-node {
+  display: flex; align-items: center;
+  gap: 8px;
+  padding: 6px;
+  background: var(--panel-dark);
+  border: 1px solid var(--panel-border);
+}
+.path-node .lamp { width: 14px; height: 14px; }
+.path-node .pnode-label { font-size: 11px; font-weight: bold; flex: 1; }
+.path-node .pnode-status { font-size: 9px; color: var(--muted); letter-spacing: 0.5px; }
+#path-legend {
+  margin-top: 8px;
+  font-size: 9px;
+  color: var(--muted);
+  line-height: 1.5;
+  border-top: 1px solid var(--panel-border);
+  padding-top: 6px;
+}
+
+/* Overlays */
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(11, 17, 19, 0.88);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 100;
+}
+.overlay.hidden { display: none; }
+.overlay-box {
+  background: #2a3638;
+  border: 3px solid var(--panel-border);
+  border-radius: 10px;
+  padding: 22px 30px;
+  max-width: 560px;
+  width: 90%;
+  max-height: 92vh;
+  overflow-y: auto;
+  text-align: center;
+  box-shadow: 0 0 30px rgba(88,166,255,0.2);
+}
+.overlay-box h1 {
+  font-size: 20px;
+  color: var(--accent);
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.overlay-box p {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-bottom: 6px;
+}
+#start-btn, #run-again-btn, #download-log-btn, #header-download-btn {
+  margin-top: 14px;
+  background: var(--accent);
+  color: var(--panel-dark);
+  border: 3px solid #0f1719;
+  padding: 10px 28px;
+  font-family: inherit;
+  font-weight: bold;
+  font-size: 14px;
+  letter-spacing: 2px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+#start-btn:hover, #run-again-btn:hover, #download-log-btn:hover, #header-download-btn:hover { background: #7bbcff; }
+
+/* GPAF: consent panel */
+#consent-panel {
+  margin: 14px 0 6px 0;
+  padding: 10px 12px;
+  border: 2px solid var(--panel-border);
+  background: rgba(15, 23, 25, 0.55);
+  border-radius: 6px;
+  text-align: left;
+  font-size: 11px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+#consent-panel label.field-label {
+  display: block;
+  font-size: 11px;
+  color: var(--accent);
+  margin-bottom: 4px;
+  letter-spacing: 1px;
+}
+#player-code {
+  width: 100%;
+  padding: 7px 9px;
+  background: var(--panel-dark);
+  border: 2px solid var(--panel-border);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 1px;
+  outline: none;
+  margin-bottom: 6px;
+}
+#player-code:focus { border-color: var(--accent); }
+#player-code-helper {
+  font-size: 10px;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+#consent-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+#consent-checkbox {
+  margin-top: 2px;
+  width: 14px; height: 14px;
+  accent-color: var(--accent);
+}
+#consent-label {
+  font-size: 11px;
+  color: var(--text);
+}
+#privacy-note {
+  font-size: 10px;
+  color: var(--muted);
+  font-style: italic;
+}
+#consent-warning {
+  display: none;
+  margin-top: 8px;
+  padding: 6px 8px;
+  border: 2px solid var(--critical);
+  color: var(--critical);
+  font-size: 10px;
+  background: rgba(255, 92, 92, 0.08);
+  border-radius: 3px;
+  text-align: left;
+}
+#download-log-btn {
+  margin-top: 10px;
+  background: var(--stable);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+}
+#download-log-btn:hover { background: #65e088; }
+#download-hint {
+  font-size: 10px;
+  color: var(--warning);
+  margin-top: 8px;
+  letter-spacing: 0.5px;
+}
+#header-download-btn {
+  margin-top: 0;
+  padding: 3px 10px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  background: var(--panel);
+  color: var(--accent);
+  border: 1px solid var(--panel-border);
+  border-radius: 2px;
+}
+#header-download-btn:hover { background: #1c3140; }
+
+#final-report .report-line {
+  display: flex; justify-content: space-between;
+  font-size: 12px;
+  padding: 3px 8px;
+  border-bottom: 1px dashed #44555766;
+  text-align: left;
+}
+#final-report .report-line .v.stable { color: var(--stable); }
+#final-report .report-line .v.warning { color: var(--warning); }
+#final-report .report-line .v.critical { color: var(--critical); }
+#final-report .report-line .v.pending { color: var(--muted); }
+#final-report .report-line .v.complete { color: var(--stable); }
+#final-report h2 {
+  font-size: 13px;
+  color: var(--accent);
+  margin-top: 12px;
+  margin-bottom: 5px;
+  letter-spacing: 1.5px;
+  text-align: left;
+}
+#mov-display {
+  font-size: 30px;
+  color: var(--accent);
+  margin: 6px 0;
+  letter-spacing: 3px;
+}
+#outcome-display {
+  font-size: 15px;
+  padding: 5px 10px;
+  border: 2px solid;
+  display: inline-block;
+  margin-bottom: 6px;
+  letter-spacing: 1px;
+}
+#outcome-display.excellent { color: var(--stable); border-color: var(--stable); }
+#outcome-display.compromised { color: var(--warning); border-color: var(--warning); }
+#outcome-display.failed { color: var(--critical); border-color: var(--critical); }
+
+/* Smaller screens */
+@media (max-height: 760px) {
+  html, body { font-size: 12px; }
+  .station { transform: scale(0.92); transform-origin: center bottom; }
+}
+</style>
+</head>
+<body>
+<div id="game">
+  <!-- Office Scene -->
+  <div id="office">
+    <div id="office-wall"></div>
+    <div id="baseboard"></div>
+    <div id="office-floor"></div>
+
+    <div class="wall-panel" style="left:6%; width:60px;"></div>
+    <div class="wall-panel warn" style="left:48%; width:60px;"></div>
+    <div class="wall-panel" style="right:6%; width:60px;"></div>
+
+    <!-- Workstations: desk + monitor grouped -->
+    <div class="station" style="left:8%;">
+      <div class="monitor"><div class="monitor-base"></div></div>
+      <div class="desk"></div>
+    </div>
+    <div class="station" style="left:38%;">
+      <div class="monitor"><div class="monitor-base"></div></div>
+      <div class="desk"></div>
+    </div>
+    <div class="station" style="left:68%;">
+      <div class="monitor"><div class="monitor-base"></div></div>
+      <div class="desk"></div>
+    </div>
+
+    <div class="plant" style="left:2%;"></div>
+    <div class="plant" style="right:2%;"></div>
+
+    <div class="characters" id="characters"></div>
+  </div>
+
+  <!-- Control Board -->
+  <div id="board">
+    <div id="header">
+      <span class="title">PROJECT RESCUE :: DEADLINE PROTOCOL</span>
+      <span class="week" id="week-display">WEEK 1 / 20</span>
+      <span class="status stable" id="project-status">STABLE</span>
+    </div>
+    <div id="main">
+      <div class="panel" id="left-panel">
+        <h2>PROJECT HEALTH</h2>
+        <div id="meters-list"></div>
+      </div>
+      <div class="panel" id="center">
+        <div id="event-area">
+          <div id="event-week">WEEK 1 / 20</div>
+          <div id="event-title">—</div>
+          <div id="event-type">—</div>
+          <div id="event-desc">—</div>
+        </div>
+        <div id="choice-area"></div>
+        <button id="continue-btn">CONTINUE TO WEEK 2</button>
+      </div>
+      <div class="panel" id="right-panel">
+        <h2>CRITICAL PATH</h2>
+        <div id="path-list"></div>
+        <div id="path-legend">
+          REQ Requirements<br>
+          DEV Development<br>
+          TEST Testing<br>
+          DEP Deployment
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Overlay -->
+  <div class="overlay" id="start-overlay">
+    <div class="overlay-box">
+      <h1>PROJECT RESCUE: DEADLINE PROTOCOL</h1>
+      <p>You are the emergency control team for a failing IT project.</p>
+      <p>Survive twenty project weeks.</p>
+      <p>Protect Schedule, Budget, Quality, Scope Stability, Stakeholder Trust, and Risk Control.</p>
+      <p>Your final MOV is the average health of the project.</p>
+
+      <div id="consent-panel">
+        <label class="field-label" for="player-code">Player code from Player tool</label>
+        <input id="player-code" type="text" placeholder="e.g. P001 or your pseudonymous code" maxlength="40" autocomplete="off" />
+        <div id="player-code-helper">Do not enter your real name or student number.</div>
+
+        <div id="consent-row">
+          <input id="consent-checkbox" type="checkbox" />
+          <label id="consent-label" for="consent-checkbox">I consent to anonymous gameplay logging for course evaluation.</label>
+        </div>
+        <div id="privacy-note">Logs stay in this browser until you download them. No data is sent anywhere.</div>
+        <div id="consent-warning"></div>
+      </div>
+
+      <button id="start-btn">SAVE THE PROJECT</button>
+    </div>
+  </div>
+
+  <!-- Final Report Overlay -->
+  <div class="overlay hidden" id="final-overlay">
+    <div class="overlay-box" id="final-report"></div>
+  </div>
+</div>
+
+<script>
+const events = [
+  { id:"W1-E1", week:1, title:"Unclear Requirements", type:"Scope / Requirements", affectedPath:"requirements", pathStatus:"warning",
+    description:"The client's requirements are vague. The team can begin development now, but nobody fully agrees on what “done” means.",
+    choices:[
+      { label:"Start development immediately", summary:"Fast start, but risky because the team does not fully understand the target.", effects:{schedule:6,budget:3,quality:-16,scope:-16,trust:3,risk:-13} },
+      { label:"Pause and clarify requirements", summary:"Slower now, but protects the project from rework later.", effects:{schedule:-8,budget:-4,quality:7,scope:10,trust:4,risk:7} },
+      { label:"Define only the highest-priority requirements", summary:"A practical compromise that protects the core project without overplanning.", effects:{schedule:0,budget:0,quality:4,scope:7,trust:0,risk:5} }
+    ]},
+  { id:"W1-E2", week:1, title:"Sponsor Adds a “Small” Feature", type:"Scope Creep", affectedPath:"requirements", pathStatus:"warning",
+    description:"The sponsor asks for a “small” analytics dashboard before the project has stabilized.",
+    choices:[
+      { label:"Accept the feature immediately", summary:"Keeps the sponsor happy, but weakens scope control.", effects:{schedule:-10,budget:-10,quality:-5,scope:-21,trust:8,risk:-8} },
+      { label:"Reject it as out of scope", summary:"Protects the baseline, but may damage stakeholder trust.", effects:{schedule:4,budget:4,quality:0,scope:10,trust:-8,risk:4} },
+      { label:"Submit a formal change request", summary:"Controlled and professional, but costs some time and budget.", effects:{schedule:-4,budget:-4,quality:0,scope:7,trust:4,risk:7} }
+    ]},
+  { id:"W1-E3", week:1, title:"Missing Acceptance Criteria", type:"Scope / Quality Risk", affectedPath:"requirements", pathStatus:"critical",
+    description:"The scope statement exists, but acceptance criteria are unclear. Nobody knows exactly how the client will approve the final product.",
+    choices:[
+      { label:"Continue and define criteria later", summary:"Keeps momentum, but creates hidden quality and approval risk.", effects:{schedule:4,budget:3,quality:-18,scope:-12,trust:-5,risk:-18} },
+      { label:"Create acceptance criteria now", summary:"Costs time, but makes the final deliverable verifiable.", effects:{schedule:-8,budget:-4,quality:10,scope:7,trust:4,risk:7} },
+      { label:"Ask only the sponsor for approval criteria", summary:"Useful, but incomplete because other stakeholders may still disagree.", effects:{schedule:0,budget:0,quality:3,scope:3,trust:3,risk:0} }
+    ]},
+  { id:"W2-E1", week:2, title:"Stakeholder Panic", type:"Communication / Stakeholder", affectedPath:"development", pathStatus:"warning",
+    description:"A stakeholder hears rumors that the project is already late and starts questioning the team's competence.",
+    choices:[
+      { label:"Ignore the rumor and keep working", summary:"Saves time now, but lets distrust grow.", effects:{schedule:4,budget:0,quality:0,scope:0,trust:-21,risk:-11} },
+      { label:"Send a clear status update", summary:"Small time cost, but restores confidence.", effects:{schedule:-3,budget:0,quality:0,scope:2,trust:10,risk:4} },
+      { label:"Hold a short stakeholder meeting", summary:"More expensive in time, but stronger for trust and alignment.", effects:{schedule:-7,budget:-3,quality:0,scope:4,trust:12,risk:6} }
+    ]},
+  { id:"W2-E2", week:2, title:"Developer–User Misunderstanding", type:"Communication / Quality", affectedPath:"development", pathStatus:"warning",
+    description:"Developers understood a feature differently than the users intended. The mismatch is small now but could become expensive later.",
+    choices:[
+      { label:"Fix it now with a clarification session", summary:"Costs a little time, but prevents larger rework.", effects:{schedule:-5,budget:-4,quality:9,scope:4,trust:6,risk:7} },
+      { label:"Let developers continue and adjust later", summary:"Protects the week's progress, but pushes uncertainty forward.", effects:{schedule:4,budget:3,quality:-16,scope:-5,trust:-5,risk:-11} },
+      { label:"Document the issue and revisit next week", summary:"A cautious middle path, but ambiguity remains.", effects:{schedule:0,budget:0,quality:-4,scope:4,trust:0,risk:3} }
+    ]},
+  { id:"W2-E3", week:2, title:"Powerful Stakeholder Wants Control", type:"Stakeholder / Scope", affectedPath:"development", pathStatus:"warning",
+    description:"A high-influence stakeholder wants direct control over feature priorities, bypassing the agreed project plan.",
+    choices:[
+      { label:"Give them control to keep them happy", summary:"Improves short-term trust, but damages governance and scope stability.", effects:{schedule:-5,budget:-10,quality:-5,scope:-21,trust:7,risk:-11} },
+      { label:"Refuse and point to the charter", summary:"Protects structure, but risks making the stakeholder hostile.", effects:{schedule:4,budget:0,quality:0,scope:10,trust:-8,risk:4} },
+      { label:"Create a priority-review checkpoint", summary:"Turns conflict into a controlled decision process.", effects:{schedule:-4,budget:0,quality:3,scope:7,trust:6,risk:6} }
+    ]},
+  { id:"W3-E1", week:3, title:"Senior Developer Blocked", type:"Schedule / Resource Risk", affectedPath:"development", pathStatus:"critical",
+    description:"The senior developer is blocked by another project and cannot finish a critical module this week.",
+    choices:[
+      { label:"Wait for the senior developer", summary:"Protects quality, but harms the critical path.", effects:{schedule:-21,budget:3,quality:4,scope:0,trust:-11,risk:-10} },
+      { label:"Reassign the task to another developer", summary:"Reduces delay, but creates some quality risk.", effects:{schedule:-4,budget:-4,quality:-10,scope:0,trust:0,risk:-2} },
+      { label:"Reduce the module to minimum viable functionality", summary:"Protects schedule by making a conscious scope trade-off.", effects:{schedule:4,budget:3,quality:-5,scope:6,trust:-4,risk:3} }
+    ]},
+  { id:"W3-E2", week:3, title:"Critical Task Takes Longer Than Estimated", type:"Schedule / Estimation", affectedPath:"development", pathStatus:"critical",
+    description:"A critical development task was underestimated. The original duration was unrealistic.",
+    choices:[
+      { label:"Add extra time to the schedule", summary:"Honest replanning hurts schedule but protects quality.", effects:{schedule:-12,budget:0,quality:7,scope:0,trust:-4,risk:4} },
+      { label:"Crash the task with extra resources", summary:"Saves time, but costs money and stresses quality.", effects:{schedule:6,budget:-13,quality:-7,scope:0,trust:3,risk:-2} },
+      { label:"Keep the deadline and cut testing time later", summary:"Looks efficient now, but transfers pain into testing and quality.", effects:{schedule:4,budget:3,quality:-21,scope:0,trust:0,risk:-16} }
+    ]},
+  { id:"W3-E3", week:3, title:"Dependency Conflict", type:"Schedule / WBS", affectedPath:"development", pathStatus:"warning",
+    description:"A task planned for this week depends on another task that is not actually finished.",
+    choices:[
+      { label:"Force both tasks to continue in parallel", summary:"Fast-tracks the work, but increases coordination and quality risk.", effects:{schedule:6,budget:0,quality:-16,scope:0,trust:0,risk:-11} },
+      { label:"Respect the dependency and delay the task", summary:"Protects quality, but costs time.", effects:{schedule:-8,budget:0,quality:7,scope:0,trust:-4,risk:6} },
+      { label:"Split the task into independent parts", summary:"Uses decomposition to reduce dependency pressure.", effects:{schedule:0,budget:-4,quality:4,scope:3,trust:0,risk:4} }
+    ]},
+  { id:"W4-E1", week:4, title:"Budget Cut", type:"Budget / Risk", affectedPath:"testing", pathStatus:"warning",
+    description:"The sponsor reduces available budget after unexpected department expenses.",
+    choices:[
+      { label:"Cut quality assurance activities", summary:"Protects budget, but creates dangerous hidden product risk.", effects:{schedule:4,budget:11,quality:-26,scope:0,trust:-5,risk:-16} },
+      { label:"Reduce low-priority scope", summary:"Protects budget by cutting nonessential work.", effects:{schedule:4,budget:8,quality:0,scope:4,trust:-8,risk:4} },
+      { label:"Request emergency reserve", summary:"Protects delivery, but lowers sponsor confidence.", effects:{schedule:0,budget:12,quality:0,scope:0,trust:-6,risk:4} }
+    ]},
+  { id:"W4-E2", week:4, title:"Risk Trigger Activated", type:"Risk", affectedPath:"testing", pathStatus:"warning",
+    description:"A previously identified risk has triggered: the external API needed for testing is unstable.",
+    choices:[
+      { label:"Accept the risk and continue", summary:"Saves resources now, but weakens risk control and quality.", effects:{schedule:4,budget:3,quality:-16,scope:0,trust:0,risk:-23} },
+      { label:"Mitigate by building a temporary mock API", summary:"Costs resources, but reduces the impact of the risk.", effects:{schedule:-4,budget:-9,quality:6,scope:0,trust:3,risk:11} },
+      { label:"Avoid the risk by removing API-dependent features", summary:"Eliminates the risky dependency, but disappoints stakeholders.", effects:{schedule:3,budget:4,quality:0,scope:6,trust:-9,risk:8} }
+    ]},
+  { id:"W4-E3", week:4, title:"Procurement Delay", type:"Risk / Schedule", affectedPath:"testing", pathStatus:"warning",
+    description:"A required testing tool license is delayed. Testing cannot fully begin without it.",
+    choices:[
+      { label:"Wait for the license", summary:"Preserves the original plan, but damages schedule.", effects:{schedule:-12,budget:3,quality:3,scope:0,trust:-4,risk:0} },
+      { label:"Use a temporary open-source tool", summary:"Keeps work moving, but introduces some limitations.", effects:{schedule:4,budget:6,quality:-5,scope:0,trust:0,risk:3} },
+      { label:"Escalate to sponsor for faster procurement", summary:"Uses authority to reduce impact, but costs money.", effects:{schedule:0,budget:-8,quality:4,scope:0,trust:3,risk:6} }
+    ]},
+  { id:"W5-E1", week:5, title:"Major Defect Found", type:"Quality / Critical Path", affectedPath:"testing", pathStatus:"critical",
+    description:"QA finds a major defect in the login module. It affects a critical user flow.",
+    choices:[
+      { label:"Fix it properly", summary:"Costs time and budget, but protects project value.", effects:{schedule:-12,budget:-8,quality:13,scope:0,trust:3,risk:7} },
+      { label:"Patch it quickly", summary:"Preserves schedule, but leaves residual risk.", effects:{schedule:4,budget:-4,quality:3,scope:0,trust:0,risk:-11} },
+      { label:"Ignore it until after delivery", summary:"Protects the illusion of progress, but damages the project badly.", effects:{schedule:7,budget:4,quality:-31,scope:0,trust:-21,risk:-26} }
+    ]},
+  { id:"W5-E2", week:5, title:"Testing Time Squeezed", type:"Schedule / Quality", affectedPath:"testing", pathStatus:"critical",
+    description:"Because of earlier delays, only half the planned testing time remains.",
+    choices:[
+      { label:"Test only critical features", summary:"Prioritizes the most important value under deadline pressure.", effects:{schedule:4,budget:3,quality:-5,scope:0,trust:0,risk:4} },
+      { label:"Extend testing by one week", summary:"Protects quality, but delays delivery.", effects:{schedule:-12,budget:-4,quality:10,scope:0,trust:-4,risk:7} },
+      { label:"Skip formal testing and rely on developer checks", summary:"Fast and cheap, but dangerously weak.", effects:{schedule:9,budget:6,quality:-28,scope:0,trust:-11,risk:-23} }
+    ]},
+  { id:"W5-E3", week:5, title:"User Acceptance Fails", type:"Quality / Stakeholder", affectedPath:"testing", pathStatus:"critical",
+    description:"Users reject the first acceptance test. The system works technically, but it does not match their workflow.",
+    choices:[
+      { label:"Blame users and continue to deployment", summary:"Protects the schedule, but destroys acceptance and trust.", effects:{schedule:6,budget:3,quality:-23,scope:0,trust:-28,risk:-23} },
+      { label:"Hold a focused correction workshop", summary:"Costs time, but can rescue user acceptance.", effects:{schedule:-9,budget:-5,quality:10,scope:4,trust:10,risk:6} },
+      { label:"Fix only the top two workflow issues", summary:"A practical compromise between acceptance and deadline pressure.", effects:{schedule:-5,budget:-4,quality:7,scope:3,trust:4,risk:4} }
+    ]},
+  { id:"W6-E1", week:6, title:"Sponsor Demands Early Demo", type:"Stakeholder / Schedule", affectedPath:"deployment", pathStatus:"warning",
+    description:"The sponsor wants an early demo tomorrow for senior management, even though deployment is not fully ready.",
+    choices:[
+      { label:"Demo the unfinished system", summary:"Gives visibility, but risks exposing unstable work.", effects:{schedule:4,budget:0,quality:-16,scope:0,trust:4,risk:-16} },
+      { label:"Refuse and protect the deployment plan", summary:"Protects delivery discipline, but disappoints the sponsor.", effects:{schedule:0,budget:0,quality:4,scope:4,trust:-8,risk:4} },
+      { label:"Prepare a limited demo of stable features", summary:"Balances visibility with control.", effects:{schedule:-4,budget:-4,quality:4,scope:4,trust:9,risk:6} }
+    ]},
+  { id:"W6-E2", week:6, title:"Deployment Checklist Incomplete", type:"Delivery / Risk", affectedPath:"deployment", pathStatus:"critical",
+    description:"The deployment checklist is incomplete. The team can still launch, but rollback steps are unclear.",
+    choices:[
+      { label:"Launch immediately", summary:"Fast, but operationally dangerous.", effects:{schedule:9,budget:3,quality:-21,scope:0,trust:3,risk:-31} },
+      { label:"Complete the checklist first", summary:"Slower, but protects deployment control.", effects:{schedule:-8,budget:-4,quality:7,scope:0,trust:0,risk:13} },
+      { label:"Launch only to a pilot group", summary:"A controlled rollout that lowers risk without fully stopping progress.", effects:{schedule:0,budget:-4,quality:4,scope:0,trust:4,risk:8} }
+    ]},
+  { id:"W6-E3", week:6, title:"Final Scope Dispute", type:"Scope / Stakeholder", affectedPath:"deployment", pathStatus:"warning",
+    description:"At the final review, the client claims one expected feature is missing. The team says it was never in scope.",
+    choices:[
+      { label:"Add the feature before delivery", summary:"Improves short-term trust, but damages scope, budget, and delivery.", effects:{schedule:-15,budget:-15,quality:-10,scope:-21,trust:8,risk:-11} },
+      { label:"Show the signed scope statement", summary:"Protects the project record, but may feel rigid to the client.", effects:{schedule:4,budget:4,quality:0,scope:12,trust:-8,risk:6} },
+      { label:"Offer it as a post-launch improvement", summary:"Preserves delivery while respecting the stakeholder's request.", effects:{schedule:0,budget:0,quality:0,scope:7,trust:7,risk:4} }
+    ]},
+  { id:"W7-E1", week:7, title:"Change Request Backlog", type:"Change Control / Scope Recovery", affectedPath:"requirements", pathStatus:"warning",
+    description:"Several small change requests have piled up after earlier stakeholder feedback. Individually they look harmless, but together they threaten the project baseline.",
+    choices:[
+      { label:"Approve all small changes", summary:"Keeps stakeholders happy now, but allows scope to expand quietly.", effects:{schedule:-10,budget:-8,quality:-6,scope:-18,trust:10,risk:-8} },
+      { label:"Reject all new changes", summary:"Protects the baseline, but may make stakeholders feel ignored.", effects:{schedule:6,budget:5,quality:2,scope:14,trust:-12,risk:4} },
+      { label:"Bundle changes into a formal review", summary:"Slower than ignoring them, but keeps change control disciplined.", effects:{schedule:-5,budget:-4,quality:6,scope:12,trust:5,risk:8} }
+    ]},
+  { id:"W8-E1", week:8, title:"Team Burnout Warning", type:"Resource / Team Management", affectedPath:"development", pathStatus:"warning",
+    description:"The development team has been working under pressure for several weeks. Productivity is still acceptable, but fatigue is starting to affect communication and quality.",
+    choices:[
+      { label:"Push the team harder", summary:"May protect short-term schedule, but increases fatigue and defect risk.", effects:{schedule:8,budget:3,quality:-14,scope:0,trust:-8,risk:-14} },
+      { label:"Reduce workload for one week", summary:"Costs time, but protects long-term team performance.", effects:{schedule:-10,budget:-3,quality:10,scope:0,trust:6,risk:8} },
+      { label:"Reassign tasks based on priority", summary:"Balances pressure by focusing effort on the most important work.", effects:{schedule:2,budget:-4,quality:6,scope:5,trust:4,risk:6} }
+    ]},
+  { id:"W9-E1", week:9, title:"Integration Failure", type:"Integration / Technical Dependency", affectedPath:"testing", pathStatus:"critical",
+    description:"Two major modules work separately but fail when integrated. The issue threatens testing and may delay deployment if not handled carefully.",
+    choices:[
+      { label:"Patch the interface quickly", summary:"Fast, but may hide deeper integration problems.", effects:{schedule:6,budget:-4,quality:-14,scope:0,trust:0,risk:-16} },
+      { label:"Run a focused integration review", summary:"Costs time and money, but attacks the root cause.", effects:{schedule:-8,budget:-8,quality:14,scope:0,trust:4,risk:14} },
+      { label:"Disable the weaker module temporarily", summary:"Protects delivery flow, but reduces product completeness.", effects:{schedule:4,budget:2,quality:-4,scope:-10,trust:-6,risk:6} }
+    ]},
+  { id:"W10-E1", week:10, title:"Security Review Fails", type:"Security / Compliance Risk", affectedPath:"testing", pathStatus:"critical",
+    description:"A late security review finds weak access-control rules. The system can still function, but releasing without correction creates serious operational risk.",
+    choices:[
+      { label:"Delay and fix the security issue", summary:"Slower and more expensive, but protects the system from major risk.", effects:{schedule:-10,budget:-8,quality:12,scope:0,trust:4,risk:18} },
+      { label:"Document the issue for a future patch", summary:"Keeps the project moving, but leaves a dangerous weakness unresolved.", effects:{schedule:6,budget:3,quality:-10,scope:0,trust:-4,risk:-20} },
+      { label:"Restrict risky features at launch", summary:"Reduces exposure while preserving a controlled release.", effects:{schedule:0,budget:-4,quality:5,scope:-6,trust:2,risk:10} }
+    ]},
+  { id:"W11-E1", week:11, title:"User Training Crisis", type:"User Acceptance / Communication", affectedPath:"deployment", pathStatus:"warning",
+    description:"Users say they are not ready for the new system. The product is nearly complete, but adoption may fail without better communication and training.",
+    choices:[
+      { label:"Launch without extra training", summary:"Protects the schedule, but risks poor adoption and stakeholder frustration.", effects:{schedule:8,budget:4,quality:-6,scope:0,trust:-18,risk:-12} },
+      { label:"Hold a focused training session", summary:"Costs time and effort, but improves acceptance.", effects:{schedule:-6,budget:-5,quality:4,scope:0,trust:16,risk:8} },
+      { label:"Create a short quick-start guide", summary:"A lightweight support option that improves readiness without delaying too much.", effects:{schedule:-2,budget:-3,quality:3,scope:0,trust:8,risk:5} }
+    ]},
+  { id:"W12-E1", week:12, title:"Final Go-Live Decision", type:"Deployment / Final Control", affectedPath:"deployment", pathStatus:"critical",
+    description:"The final delivery window has arrived. The team must decide how to launch the system while balancing schedule pressure, quality, stakeholder trust, and risk control.",
+    choices:[
+      { label:"Launch everything immediately", summary:"Meets the date, but exposes the project to unresolved final risks.", effects:{schedule:10,budget:3,quality:-14,scope:0,trust:4,risk:-18} },
+      { label:"Launch only the stable core", summary:"Delivers the most reliable value while keeping risky parts controlled.", effects:{schedule:2,budget:-3,quality:10,scope:-5,trust:8,risk:12} },
+      { label:"Postpone full launch for final hardening", summary:"Protects quality and risk control, but damages schedule confidence.", effects:{schedule:-12,budget:-6,quality:14,scope:0,trust:-6,risk:16} }
+    ]},
+  { id:"W13-E1", week:13, title:"Uncomfortable Status Report", type:"Performance Reporting / Communication", affectedPath:"deployment", pathStatus:"warning",
+    description:"The latest project data shows weaker progress than expected. The team must decide how honestly to report the situation to stakeholders.",
+    choices:[
+      { label:"Soften the report to avoid panic", summary:"Protects confidence briefly, but hides the real project condition.", effects:{schedule:3,budget:2,quality:-6,scope:0,trust:-14,risk:-14} },
+      { label:"Report the facts clearly", summary:"May create pressure, but gives stakeholders a realistic view.", effects:{schedule:-3,budget:0,quality:3,scope:0,trust:10,risk:10} },
+      { label:"Show the problem with a recovery plan", summary:"Combines transparency with control and a path forward.", effects:{schedule:-5,budget:-3,quality:6,scope:0,trust:13,risk:12} }
+    ]},
+  { id:"W14-E1", week:14, title:"Scope Freeze Challenged", type:"Scope Freeze / Change Control", affectedPath:"requirements", pathStatus:"critical",
+    description:"A late stakeholder request challenges the agreed scope freeze. The requested feature is useful, but adding it now may destabilize delivery.",
+    choices:[
+      { label:"Break the freeze and add it", summary:"Satisfies the stakeholder now, but weakens final control.", effects:{schedule:-12,budget:-10,quality:-8,scope:-18,trust:8,risk:-12} },
+      { label:"Reject the request completely", summary:"Protects the baseline, but risks stakeholder frustration.", effects:{schedule:5,budget:4,quality:2,scope:14,trust:-10,risk:6} },
+      { label:"Defer it to a post-launch backlog", summary:"Preserves delivery while acknowledging the stakeholder's need.", effects:{schedule:2,budget:0,quality:2,scope:12,trust:7,risk:8} }
+    ]},
+  { id:"W15-E1", week:15, title:"Data Migration Mismatch", type:"Data Migration / Deployment Risk", affectedPath:"deployment", pathStatus:"critical",
+    description:"A sample migration reveals mismatched customer records. The system can launch, but incorrect data could damage trust and quality.",
+    choices:[
+      { label:"Clean the data before launch", summary:"Costs time and budget, but protects the release.", effects:{schedule:-10,budget:-9,quality:14,scope:0,trust:6,risk:14} },
+      { label:"Launch and fix records manually later", summary:"Keeps the launch date, but creates operational and trust risk.", effects:{schedule:8,budget:3,quality:-16,scope:0,trust:-14,risk:-18} },
+      { label:"Migrate only verified records first", summary:"A controlled partial migration that reduces exposure.", effects:{schedule:-3,budget:-4,quality:8,scope:-4,trust:5,risk:10} }
+    ]},
+  { id:"W16-E1", week:16, title:"Support Team Not Ready", type:"Support Readiness / Resource Planning", affectedPath:"deployment", pathStatus:"warning",
+    description:"The support team has not been fully briefed. If the system launches now, users may have nowhere to turn when problems appear.",
+    choices:[
+      { label:"Launch and let support catch up", summary:"Protects schedule, but creates service and trust problems.", effects:{schedule:8,budget:3,quality:-8,scope:0,trust:-16,risk:-14} },
+      { label:"Hold a support handover session", summary:"Costs time, but improves operational readiness.", effects:{schedule:-5,budget:-4,quality:5,scope:0,trust:12,risk:9} },
+      { label:"Create a minimal support script", summary:"A lightweight preparation step that reduces support risk.", effects:{schedule:-2,budget:-2,quality:3,scope:0,trust:7,risk:6} }
+    ]},
+  { id:"W17-E1", week:17, title:"Vendor Service Outage", type:"Vendor Failure / Procurement Risk", affectedPath:"deployment", pathStatus:"critical",
+    description:"A third-party service required for launch becomes unstable. The vendor says the outage may continue for several days.",
+    choices:[
+      { label:"Wait for the vendor", summary:"Preserves the planned architecture, but damages schedule confidence.", effects:{schedule:-12,budget:2,quality:4,scope:0,trust:-8,risk:-6} },
+      { label:"Build a temporary workaround", summary:"Costs effort, but reduces dependency on the outage.", effects:{schedule:-5,budget:-9,quality:5,scope:0,trust:4,risk:12} },
+      { label:"Launch without the vendor feature", summary:"Protects the date, but reduces delivered functionality.", effects:{schedule:7,budget:4,quality:-5,scope:-10,trust:-9,risk:4} }
+    ]},
+  { id:"W18-E1", week:18, title:"Executive Steering Review", type:"Stakeholder Governance / Reporting", affectedPath:"deployment", pathStatus:"warning",
+    description:"Senior leadership requests a final steering review. They want proof that the project is controlled before approving full rollout.",
+    choices:[
+      { label:"Show only the strongest results", summary:"Looks good in the room, but weakens transparency.", effects:{schedule:3,budget:0,quality:-4,scope:0,trust:-10,risk:-12} },
+      { label:"Present risks and controls honestly", summary:"May invite hard questions, but strengthens governance.", effects:{schedule:-4,budget:0,quality:4,scope:0,trust:12,risk:12} },
+      { label:"Ask for targeted approval on remaining risks", summary:"Turns leadership pressure into a controlled decision point.", effects:{schedule:-3,budget:2,quality:3,scope:0,trust:8,risk:10} }
+    ]},
+  { id:"W19-E1", week:19, title:"Rollback Plan Missing", type:"Rollback Planning / Deployment Control", affectedPath:"deployment", pathStatus:"critical",
+    description:"The launch plan is almost ready, but the rollback procedure is incomplete. If go-live fails, recovery may be chaotic.",
+    choices:[
+      { label:"Launch without rollback details", summary:"Protects the date, but creates severe operational risk.", effects:{schedule:9,budget:3,quality:-12,scope:0,trust:3,risk:-22} },
+      { label:"Write and test the rollback plan", summary:"Costs time, but protects delivery control.", effects:{schedule:-8,budget:-5,quality:9,scope:0,trust:5,risk:18} },
+      { label:"Prepare a basic manual rollback checklist", summary:"A practical compromise that improves control without full delay.", effects:{schedule:-3,budget:-2,quality:5,scope:0,trust:4,risk:10} }
+    ]},
+  { id:"W20-E1", week:20, title:"Final Acceptance Meeting", type:"Project Closure / Final Acceptance", affectedPath:"deployment", pathStatus:"complete",
+    description:"The final acceptance meeting begins. The team must decide how to close the project and secure formal approval.",
+    choices:[
+      { label:"Push for sign-off immediately", summary:"Fast, but may ignore unresolved concerns.", effects:{schedule:6,budget:2,quality:-6,scope:0,trust:-8,risk:-10} },
+      { label:"Review deliverables against acceptance criteria", summary:"Disciplined closure that protects quality and trust.", effects:{schedule:-4,budget:0,quality:10,scope:6,trust:10,risk:8} },
+      { label:"Agree on conditional acceptance", summary:"Secures partial closure while tracking remaining issues.", effects:{schedule:0,budget:-2,quality:5,scope:4,trust:7,risk:6} }
+    ]}
+];
+
+const METER_DEFS = [
+  { key:"schedule", name:"Schedule",         charLabel:"PM",   shirt:"#3b6e8f", pants:"#1f2a36" },
+  { key:"budget",   name:"Budget",           charLabel:"SP",   shirt:"#7a5b2f", pants:"#2a2014" },
+  { key:"quality",  name:"Quality",          charLabel:"QA",   shirt:"#4f8a5c", pants:"#1f2e22" },
+  { key:"scope",    name:"Scope Stability",  charLabel:"DEV",  shirt:"#6e3b8f", pants:"#241432" },
+  { key:"trust",    name:"Stakeholder Trust",charLabel:"COM",  shirt:"#b07030", pants:"#2e1c10" },
+  { key:"risk",     name:"Risk Control",     charLabel:"RISK", shirt:"#8f3b3b", pants:"#321414" }
+];
+
+const PATH_DEFS = [
+  { key:"requirements", label:"REQ",  name:"Requirements" },
+  { key:"development",  label:"DEV",  name:"Development" },
+  { key:"testing",      label:"TEST", name:"Testing" },
+  { key:"deployment",   label:"DEP",  name:"Deployment" }
+];
+
+const START_VALUE = 65;
+const REACTION_MS = 2700;
+const TOTAL_WEEKS = 20;
+
+/* ---- GPAF logging state ---- */
+const GAME_ID = "GM-3687756C60D5";
+let gpafLog = [];
+let playerPseudoId = "";
+let sessionId = "";
+let sessionStartMs = 0;
+let sessionEndLogged = false;
+
+function sanitizePlayerCode(raw) {
+  if (typeof raw !== "string") return "";
+  let s = raw.trim().replace(/\s+/g, "-");
+  s = s.replace(/[^A-Za-z0-9_\-]/g, "");
+  return s;
+}
+function sanitizeFilenamePart(s) {
+  return (s || "").replace(/[^A-Za-z0-9_\-]/g, "");
+}
+function currentMovScore() {
+  const vals = Object.values(gameState.meters);
+  return Math.round(vals.reduce((a,b)=>a+b,0) / vals.length);
+}
+function logEvent(eventType, payload) {
+  if (!playerPseudoId || !sessionId) return;
+  gpafLog.push({
+    ts: new Date().toISOString(),
+    playerPseudoId: playerPseudoId,
+    sessionId: sessionId,
+    gameId: GAME_ID,
+    eventType: eventType,
+    payload: payload || {}
+  });
+}
+function validateLogEvent(e) {
+  if (!e || typeof e !== "object") return false;
+  if (typeof e.ts !== "string") return false;
+  if (typeof e.playerPseudoId !== "string") return false;
+  if (typeof e.sessionId !== "string") return false;
+  if (typeof e.gameId !== "string") return false;
+  if (typeof e.eventType !== "string") return false;
+  if (!e.payload || typeof e.payload !== "object") return false;
+  return true;
+}
+function downloadGameLog() {
+  const lines = [];
+  gpafLog.forEach(ev => {
+    if (!validateLogEvent(ev)) {
+      try { console.warn("GPAF: invalid log event skipped from validation", ev); } catch(_) {}
+    }
+    lines.push(JSON.stringify(ev));
+  });
+  const content = lines.join("\n") + "\n";
+  const blob = new Blob([content], { type: "application/x-ndjson" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const fname = `project-rescue_${sanitizeFilenamePart(GAME_ID)}_${sanitizeFilenamePart(playerPseudoId)}_${sanitizeFilenamePart(sessionId)}.jsonl`;
+  a.href = url;
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(() => {
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }, 100);
+}
+
+const gameState = {
+  week: 1,
+  meters: { schedule:START_VALUE, budget:START_VALUE, quality:START_VALUE, scope:START_VALUE, trust:START_VALUE, risk:START_VALUE },
+  paths: { requirements:"pending", development:"pending", testing:"pending", deployment:"pending" },
+  currentEvent: null,
+  choiceMade: false,
+  ended: false
+};
+
+function clamp(v) { return Math.max(0, Math.min(100, v)); }
+function getStatus(v) {
+  if (v >= 70) return "stable";
+  if (v >= 35) return "warning";
+  return "critical";
+}
+function getProjectStatus() {
+  const vals = Object.values(gameState.meters);
+  const avg = vals.reduce((a,b)=>a+b,0) / vals.length;
+  if (vals.some(v => v < 20)) return "critical";
+  if (avg >= 70) return "stable";
+  if (avg >= 35) return "warning";
+  return "critical";
+}
+
+/* PM patrol target positions in % (5 stations) */
+const PATROL_POSITIONS = [18, 32, 46, 60, 74, 88];
+
+function renderCharacters() {
+  const container = document.getElementById("characters");
+  container.innerHTML = "";
+  METER_DEFS.forEach((m, i) => {
+    const c = document.createElement("div");
+    c.className = "char";
+    c.id = "char-" + m.key;
+    c.style.animationDelay = (i * 0.3) + "s";
+
+    // Fixed positions for the 5 stationary characters; PM (schedule) is animated via CSS
+    let leftPct;
+    if (m.key === "schedule") {
+      leftPct = PATROL_POSITIONS[0];
+    } else {
+      const stationaryIdx = ["budget","quality","scope","trust","risk"].indexOf(m.key);
+      leftPct = PATROL_POSITIONS[stationaryIdx + 1];
+    }
+    c.style.left = leftPct + "%";
+
+    // Per-character ambient embellishments
+    let ambient = "";
+    if (m.key === "schedule") {
+      ambient = `<div class="pm-bubble">...</div>`;
+    } else if (m.key === "budget" || m.key === "scope") {
+      ambient = `
+        <div class="typing-arm left" style="background:${m.shirt};"></div>
+        <div class="typing-arm right" style="background:${m.shirt};"></div>
+      `;
+    } else if (m.key === "risk") {
+      ambient = `
+        <div class="phone"></div>
+        <div class="warn-blink">!</div>
+      `;
+    } else if (m.key === "quality") {
+      ambient = `<div class="clipboard"></div>`;
+    } else if (m.key === "trust") {
+      ambient = `<div class="msg-blink">@</div>`;
+    }
+
+    c.innerHTML = `
+      <div class="bubble pos">✓</div>
+      <div class="bubble neg">!</div>
+      <div class="head"></div>
+      <div class="torso" style="background:${m.shirt}; position:relative;">${ambient}</div>
+      <div class="legs"><div class="leg" style="background:${m.pants};"></div><div class="leg" style="background:${m.pants};"></div></div>
+      <div class="label">${m.charLabel}</div>
+    `;
+    container.appendChild(c);
+  });
+}
+
+function renderMeters() {
+  const list = document.getElementById("meters-list");
+  if (!list.dataset.built) {
+    METER_DEFS.forEach(m => {
+      const row = document.createElement("div");
+      row.className = "meter";
+      row.id = "meter-row-" + m.key;
+      row.innerHTML = `
+        <div class="meter-row1">
+          <span class="lamp" id="meter-lamp-${m.key}"></span>
+          <span class="meter-label">${m.name.toUpperCase()}</span>
+          <span class="meter-value" id="meter-value-${m.key}">0</span>
+        </div>
+        <div class="meter-bar"><div class="meter-fill" id="meter-fill-${m.key}" style="width:0%;"></div></div>
+      `;
+      list.appendChild(row);
+    });
+    list.dataset.built = "1";
+  }
+
+  METER_DEFS.forEach(m => {
+    const v = gameState.meters[m.key];
+    const status = getStatus(v);
+    const lamp = document.getElementById("meter-lamp-"+m.key);
+    const value = document.getElementById("meter-value-"+m.key);
+    const fill = document.getElementById("meter-fill-"+m.key);
+    lamp.className = "lamp " + status;
+    value.textContent = Math.round(v);
+    value.style.color = `var(--${status})`;
+    fill.className = "meter-fill " + status;
+    fill.style.width = v + "%";
+  });
+
+  const status = getProjectStatus();
+  const sEl = document.getElementById("project-status");
+  sEl.className = "status " + status;
+  sEl.textContent = status.toUpperCase();
+}
+
+function renderCriticalPath() {
+  const list = document.getElementById("path-list");
+  list.innerHTML = "";
+  PATH_DEFS.forEach(p => {
+    const st = gameState.paths[p.key];
+    const node = document.createElement("div");
+    node.className = "path-node";
+    node.innerHTML = `
+      <span class="lamp ${st}"></span>
+      <span class="pnode-label">${p.label}</span>
+      <span class="pnode-status">${st.toUpperCase()}</span>
+    `;
+    list.appendChild(node);
+  });
+}
+
+function renderEvent() {
+  const ev = gameState.currentEvent;
+  document.getElementById("event-week").textContent = `WEEK ${gameState.week} / 20`;
+  document.getElementById("week-display").textContent = `WEEK ${gameState.week} / 20`;
+  document.getElementById("event-title").textContent = ev.title;
+  document.getElementById("event-type").textContent = "Type: " + ev.type;
+  document.getElementById("event-desc").textContent = ev.description;
+
+  const area = document.getElementById("choice-area");
+  area.innerHTML = "";
+  ev.choices.forEach((c, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "choice-btn";
+    btn.innerHTML = `
+      <span class="choice-label">${idx+1}. ${c.label}</span>
+      <span class="choice-summary">${c.summary}</span>
+    `;
+    btn.addEventListener("click", () => handleChoice(idx, btn));
+    area.appendChild(btn);
+  });
+
+  document.getElementById("continue-btn").style.display = "none";
+  gameState.choiceMade = false;
+}
+
+function triggerCharacterReaction(meterKey, delta) {
+  if (delta === 0) return;
+  const el = document.getElementById("char-" + meterKey);
+  if (!el) return;
+  el.classList.remove("positive", "negative");
+  void el.offsetWidth;
+  el.classList.add(delta > 0 ? "positive" : "negative");
+  setTimeout(() => el.classList.remove("positive", "negative"), REACTION_MS);
+}
+
+function applyEffects(effects) {
+  METER_DEFS.forEach(m => {
+    const delta = effects[m.key] || 0;
+    if (delta !== 0) {
+      gameState.meters[m.key] = clamp(gameState.meters[m.key] + delta);
+      triggerCharacterReaction(m.key, delta);
+    }
+  });
+}
+
+function handleChoice(idx, btn) {
+  if (gameState.choiceMade) return;
+  gameState.choiceMade = true;
+  const choice = gameState.currentEvent.choices[idx];
+  const currentEvent = gameState.currentEvent;
+  const weekNum = gameState.week;
+
+  document.querySelectorAll(".choice-btn").forEach(b => b.disabled = true);
+  btn.classList.add("selected");
+
+  applyEffects(choice.effects);
+  renderMeters();
+
+  const movNow = currentMovScore();
+  logEvent("score_update", {
+    score: movNow,
+    week: weekNum,
+    eventId: currentEvent.id,
+    choiceIndex: idx,
+    choiceLabel: choice.label,
+    meters: Object.assign({}, gameState.meters),
+    criticalPath: Object.assign({}, gameState.paths)
+  });
+  logEvent("level_complete", {
+    level: weekNum,
+    week: weekNum,
+    eventId: currentEvent.id,
+    eventTitle: currentEvent.title,
+    choiceIndex: idx,
+    choiceLabel: choice.label,
+    score: movNow,
+    completed: true
+  });
+
+  const contBtn = document.getElementById("continue-btn");
+  contBtn.style.display = "block";
+  contBtn.textContent = gameState.week >= TOTAL_WEEKS ? "SHOW FINAL REPORT" : `CONTINUE TO WEEK ${gameState.week + 1}`;
+}
+
+function startWeek() {
+  const weekEvents = events.filter(e => e.week === gameState.week);
+  const chosen = weekEvents[Math.floor(Math.random() * weekEvents.length)];
+  gameState.currentEvent = chosen;
+  gameState.paths[chosen.affectedPath] = chosen.pathStatus;
+  renderEvent();
+  renderCriticalPath();
+}
+
+function nextWeek() {
+  if (gameState.week >= TOTAL_WEEKS) { showFinalReport(); return; }
+  gameState.week++;
+  startWeek();
+}
+
+function showFinalReport() {
+  gameState.ended = true;
+  const vals = Object.values(gameState.meters);
+  const mov = Math.round(vals.reduce((a,b)=>a+b,0) / vals.length);
+  let outcome, cls;
+  if (mov >= 80) { outcome = "Excellent Delivery"; cls = "excellent"; }
+  else if (mov >= 50) { outcome = "Compromised Delivery"; cls = "compromised"; }
+  else { outcome = "Failed Project"; cls = "failed"; }
+  // Hard rule: any Critical meter (<35) prevents Excellent
+  if (cls === "excellent" && vals.some(v => v < 35)) {
+    outcome = "Compromised Delivery"; cls = "compromised";
+  }
+
+  // GPAF: log session_end once
+  if (!sessionEndLogged) {
+    sessionEndLogged = true;
+    logEvent("session_end", {
+      completed: true,
+      score: mov,
+      outcome: outcome,
+      totalWeeks: TOTAL_WEEKS,
+      finalMeters: Object.assign({}, gameState.meters),
+      finalCriticalPath: Object.assign({}, gameState.paths),
+      durationMs: Date.now() - sessionStartMs
+    });
+  }
+
+  let html = `<h1>PROJECT FINAL REPORT</h1>`;
+  html += `<div id="mov-display">MOV: ${mov}%</div>`;
+  html += `<div id="outcome-display" class="${cls}">${outcome.toUpperCase()}</div>`;
+  html += `<h2>FINAL HEALTH</h2>`;
+  METER_DEFS.forEach(m => {
+    const v = Math.round(gameState.meters[m.key]);
+    const s = getStatus(v);
+    html += `<div class="report-line"><span>${m.name}</span><span class="v ${s}">${v} — ${s.charAt(0).toUpperCase()+s.slice(1)}</span></div>`;
+  });
+  html += `<h2>CRITICAL PATH</h2>`;
+  PATH_DEFS.forEach(p => {
+    const st = gameState.paths[p.key];
+    html += `<div class="report-line"><span>${p.name}</span><span class="v ${st}">${st.charAt(0).toUpperCase()+st.slice(1)}</span></div>`;
+  });
+  html += `<button id="download-log-btn">DOWNLOAD GAME LOG</button>`;
+  html += `<div id="download-hint">Download your game log before closing or running again.</div>`;
+  html += `<button id="run-again-btn">RUN AGAIN</button>`;
+
+  const report = document.getElementById("final-report");
+  report.innerHTML = html;
+  document.getElementById("final-overlay").classList.remove("hidden");
+  document.getElementById("download-log-btn").addEventListener("click", downloadGameLog);
+  document.getElementById("run-again-btn").addEventListener("click", () => window.location.reload());
+}
+
+document.getElementById("start-btn").addEventListener("click", () => {
+  const rawCode = document.getElementById("player-code").value;
+  const cleanCode = sanitizePlayerCode(rawCode);
+  const consented = document.getElementById("consent-checkbox").checked;
+  const warn = document.getElementById("consent-warning");
+
+  if (!cleanCode) {
+    warn.textContent = "Please enter a valid player code (letters, numbers, underscore or hyphen).";
+    warn.style.display = "block";
+    return;
+  }
+  if (!consented) {
+    warn.textContent = "Please tick the consent checkbox to start logging.";
+    warn.style.display = "block";
+    return;
+  }
+  warn.style.display = "none";
+
+  playerPseudoId = cleanCode;
+  sessionId = "S-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 8);
+  sessionStartMs = Date.now();
+  sessionEndLogged = false;
+  gpafLog = [];
+
+  logEvent("session_start", {
+    gameTitle: "Project Rescue: Deadline Protocol",
+    totalWeeks: TOTAL_WEEKS,
+    consent: true,
+    startedAtWeek: 1
+  });
+
+  document.getElementById("start-overlay").classList.add("hidden");
+  startWeek();
+});
+document.getElementById("continue-btn").addEventListener("click", nextWeek);
+
+renderCharacters();
+renderMeters();
+renderCriticalPath();
+</script>
+</body>
+</html>
